@@ -1,189 +1,175 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Kontrol Jarum 360° SPT5535LV-360</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body {
-      margin: 0; padding: 16px;
-      background-color: #0b1120; color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex; flex-direction: column; align-items: center;
-    }
-    .container { width: 100%; max-width: 400px; }
-    .header {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      margin-bottom: 10px;
-    }
-    .label-small { font-size: 11px; color: #94a3b8; letter-spacing: 0.8px; text-transform: uppercase; }
-    .big-val { font-size: 40px; font-weight: 700; color: #00e5ff; line-height: 1.1; }
-    .status-val { font-size: 20px; font-weight: 700; color: #f8fafc; text-align: right; }
-    .sub-status { font-size: 11px; color: #64748b; text-align: right; }
-
-    .card {
-      background: #131c31; border: 1px solid #1e293b;
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-    }
-    svg { width: 100%; max-width: 320px; height: auto; touch-action: none; cursor: pointer; display: block; margin: 0 auto; }
-    .hint { text-align: center; font-size: 12px; color: #64748b; margin-top: 8px; }
-
-    button {
-      width: 100%; background: #00e5ff; color: #0b1120; border: none;
-      border-radius: 10px; padding: 12px 0; font-size: 15px; font-weight: 800;
-      cursor: pointer; transition: 0.1s; box-shadow: 0 0 15px rgba(0,229,255,0.3);
-    }
-    button:active { transform: scale(0.97); }
-    .sync-bar { font-size: 11px; color: #94a3b8; text-align: center; margin-top: 8px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kontrol Sudut SPT5535LV-360</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0; padding: 16px; background: #0b1120; color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center;
+  }
+  .container { width: 100%; max-width: 400px; }
+  .header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .label-small { font-size: 11px; color: #94a3b8; letter-spacing: .8px; text-transform: uppercase; }
+  .big-val { font-size: 40px; font-weight: 700; color: #00e5ff; line-height: 1.1; }
+  .right { text-align: right; }
+  .status-val { font-size: 20px; font-weight: 700; color: #f8fafc; }
+  .card { background: #131c31; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  svg { width: 100%; max-width: 320px; height: auto; touch-action: none; cursor: pointer; display: block; margin: 0 auto; }
+  .hint { text-align: center; font-size: 12px; color: #64748b; margin-top: 8px; }
+  .row-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .row-main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    border-radius: 10px; padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button:active { background: #334155; }
+  .btn-stop { background: #00e5ff; color: #0b1120; border: none; font-size: 16px; font-weight: 800; }
+  #net { font-size: 11px; color: #64748b; text-align: center; }
+</style>
 </head>
 <body>
 <div class="container">
+
   <div class="header">
     <div>
-      <div class="label-small">POSISI JARUM</div>
-      <div class="big-val" id="angleDisplay">0°</div>
+      <div class="label-small">Posisi Servo</div>
+      <div class="big-val"><span id="curVal">0</span>°</div>
     </div>
-    <div>
-      <div class="label-small" style="text-align:right;">RESPON SERVO</div>
-      <div class="status-val" id="dirDisplay">DIAM (0°)</div>
-      <div class="sub-status" id="pwmDisplay">1500 &mu;s (Firebase)</div>
+    <div class="right">
+      <div class="label-small">Target</div>
+      <div class="status-val"><span id="tgtVal">0</span>°</div>
     </div>
   </div>
 
   <div class="card">
-    <svg id="gaugeSvg" viewBox="0 0 300 300">
-      <circle cx="150" cy="150" r="112" fill="none" stroke="#1e293b" stroke-width="12"/>
-      <circle cx="150" cy="150" r="112" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="4,6"/>
-
-      <line x1="150" y1="26" x2="150" y2="44" stroke="#00e5ff" stroke-width="3"/>
-      <text x="150" y="18" fill="#00e5ff" font-size="11" font-weight="bold" text-anchor="middle">0° (NETRAL)</text>
-
-      <line x1="256" y1="150" x2="274" y2="150" stroke="#4ade80" stroke-width="2"/>
-      <text x="285" y="146" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="middle">+90°</text>
-      <text x="285" y="158" fill="#64748b" font-size="9" text-anchor="middle">KANAN</text>
-
-      <line x1="26" y1="150" x2="44" y2="150" stroke="#38bdf8" stroke-width="2"/>
-      <text x="15" y="146" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">-90°</text>
-      <text x="15" y="158" fill="#64748b" font-size="9" text-anchor="middle">KIRI</text>
-
-      <line x1="150" y1="256" x2="150" y2="274" stroke="#f43f5e" stroke-width="2.5"/>
-      <text x="150" y="290" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">±180°</text>
-
-      <rect x="128" y="132" width="44" height="62" rx="6" fill="#1d4ed8" stroke="#3b82f6" stroke-width="2"/>
-      <rect x="122" y="144" width="56" height="8" rx="2" fill="#2563eb"/>
-      <text x="150" y="172" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">SPT5535</text>
-      <text x="150" y="182" fill="#93c5fd" font-size="8" text-anchor="middle">360°</text>
-
-      <g id="servoArm" transform="rotate(0, 150, 150)">
-        <rect x="143" y="52" width="14" height="104" rx="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="150" cy="62" r="3.5" fill="#00e5ff"/>
-        <circle cx="150" cy="75" r="2.5" fill="#475569"/>
-        <circle cx="150" cy="88" r="2.5" fill="#475569"/>
+    <svg id="gauge" viewBox="0 0 300 300">
+      <circle cx="150" cy="150" r="120" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+      <g id="ticks"></g>
+      <!-- penanda target -->
+      <g id="tgtMark">
+        <circle cx="150" cy="38" r="8" fill="none" stroke="#f59e0b" stroke-width="3"/>
       </g>
-
-      <circle cx="150" cy="150" r="11" fill="#0f172a" stroke="#00e5ff" stroke-width="2.5"/>
+      <!-- jarum posisi sekarang -->
+      <g id="needle">
+        <line x1="150" y1="150" x2="150" y2="48" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <circle cx="150" cy="150" r="9" fill="#00e5ff"/>
     </svg>
-    <div class="hint">Arahkan jarum ke sudut tujuan; jarum tetap di posisi sudut yang dipilih</div>
+    <div class="hint">Geser/klik gauge untuk memilih sudut, lepas untuk mengirim</div>
   </div>
 
-  <div class="card">
-    <button onclick="setNeedleAngle(0, true)">KEMBALI KE 0° (NETRAL)</button>
-    <div class="sync-bar" id="syncStatus">Firebase: Siap</div>
+  <div class="row-presets">
+    <button data-a="0">0°</button>
+    <button data-a="90">90°</button>
+    <button data-a="180">180°</button>
+    <button data-a="270">270°</button>
   </div>
+
+  <div class="row-main">
+    <button class="btn-stop" id="btnStop">STOP</button>
+    <button id="btnZero">Set 0° di sini</button>
+  </div>
+
+  <p id="net">Menghubungkan…</p>
 </div>
 
 <script>
-  const FIREBASE_DB_URL = "https://autovoltage-regulator-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DB = "https://autovoltage-regulator-default-rtdb.asia-southeast1.firebasedatabase.app/servo.json";
 
-  let currentAngle = 0;
-  let isDragging = false;
-  let lastSentTime = 0;
-  let pendingTimer = null;
+const gauge  = document.getElementById("gauge");
+const needle = document.getElementById("needle");
+const tgtMark = document.getElementById("tgtMark");
+const curVal = document.getElementById("curVal");
+const tgtVal = document.getElementById("tgtVal");
+const net    = document.getElementById("net");
 
-  const svg = document.getElementById('gaugeSvg');
-  const arm = document.getElementById('servoArm');
-  const syncEl = document.getElementById('syncStatus');
+let target = 0, dragging = false;
 
-  async function pushToFirebase(angleDeg, speedVal) {
-    try {
-      syncEl.innerText = "Firebase: Mengirim " + angleDeg + "°...";
-      const res = await fetch(`${FIREBASE_DB_URL}/servo.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          angle: angleDeg,
-          speed: speedVal,
-          updatedAt: Date.now()
-        })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      syncEl.innerText = "Firebase: Tersinkron (" + angleDeg + "°)";
-    } catch (err) {
-      syncEl.innerText = "Firebase: Gagal kirim (" + err.message + ")";
-    }
+// gambar tick tiap 30°
+const ticks = document.getElementById("ticks");
+for (let a = 0; a < 360; a += 30) {
+  const r1 = 108, r2 = 120, rad = (a - 90) * Math.PI / 180;
+  const x1 = 150 + r1 * Math.cos(rad), y1 = 150 + r1 * Math.sin(rad);
+  const x2 = 150 + r2 * Math.cos(rad), y2 = 150 + r2 * Math.sin(rad);
+  ticks.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="2"/>`;
+  if (a % 90 === 0) {
+    const tx = 150 + 92 * Math.cos(rad), ty = 150 + 92 * Math.sin(rad) + 4;
+    ticks.innerHTML += `<text x="${tx}" y="${ty}" fill="#94a3b8" font-size="12" text-anchor="middle">${a}</text>`;
   }
+}
 
-  function setNeedleAngle(angleDeg, forceImmediate = false) {
-    angleDeg = Math.round(Math.max(-180, Math.min(180, angleDeg)));
-    if (Math.abs(angleDeg) <= 5) angleDeg = 0;
+function setNeedle(deg) {
+  needle.setAttribute("transform", `rotate(${deg} 150 150)`);
+  curVal.textContent = Math.round(deg);
+}
+function setTarget(deg) {
+  target = ((Math.round(deg) % 360) + 360) % 360;
+  tgtMark.setAttribute("transform", `rotate(${target} 150 150)`);
+  tgtVal.textContent = target;
+}
 
-    currentAngle = angleDeg;
-    arm.setAttribute('transform', `rotate(${angleDeg}, 150, 150)`);
-    document.getElementById('angleDisplay').innerText = angleDeg + "°";
+// sudut dari posisi pointer: 0° di atas, searah jarum jam
+function angleFromEvent(e) {
+  const r = gauge.getBoundingClientRect();
+  const dx = e.clientX - (r.left + r.width / 2);
+  const dy = e.clientY - (r.top + r.height / 2);
+  let a = Math.atan2(dx, -dy) * 180 / Math.PI;
+  return (a + 360) % 360;
+}
 
-    // Konversi sudut jarum (-180..+180) ke output servo (-100..+100)
-    const speedVal = Math.round((angleDeg / 180) * 100);
-    const pulseUs = Math.round(1500 + (speedVal * 5));
-    document.getElementById('pwmDisplay').innerHTML = pulseUs + " &mu;s (Firebase)";
+// ---- kirim perintah ----
+function send(obj) {
+  obj.cmdId = Date.now();
+  return fetch(DB, { method: "PATCH", body: JSON.stringify(obj) })
+    .then(() => net.textContent = "Terkirim ✓")
+    .catch(() => net.textContent = "Gagal mengirim");
+}
+const sendAngle = d => send({ cmd: "move", target: d });
+const sendStop  = () => send({ cmd: "stop" });
+const sendZero  = () => send({ cmd: "zero" });
 
-    const dirEl = document.getElementById('dirDisplay');
-    if (angleDeg === 0) {
-      dirEl.innerText = "DIAM (0°)";
-      dirEl.style.color = "#f8fafc";
-    } else if (angleDeg > 0) {
-      dirEl.innerText = "JARUM +" + angleDeg + "°";
-      dirEl.style.color = "#4ade80";
-    } else {
-      dirEl.innerText = "JARUM " + angleDeg + "°";
-      dirEl.style.color = "#38bdf8";
-    }
+// ---- interaksi gauge ----
+gauge.addEventListener("pointerdown", e => {
+  dragging = true; gauge.setPointerCapture(e.pointerId);
+  setTarget(angleFromEvent(e));
+});
+gauge.addEventListener("pointermove", e => { if (dragging) setTarget(angleFromEvent(e)); });
+gauge.addEventListener("pointerup", () => {
+  if (!dragging) return;
+  dragging = false;
+  sendAngle(target);
+});
 
-    const now = Date.now();
-    if (forceImmediate || angleDeg === 0 || now - lastSentTime >= 200) {
-      lastSentTime = now;
-      if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
-      pushToFirebase(angleDeg, speedVal);
-    } else if (!pendingTimer) {
-      pendingTimer = setTimeout(() => {
-        pendingTimer = null;
-        lastSentTime = Date.now();
-        const latestSpeed = Math.round((currentAngle / 180) * 100);
-        pushToFirebase(currentAngle, latestSpeed);
-      }, 200);
-    }
+document.querySelectorAll(".row-presets button").forEach(b => {
+  b.addEventListener("click", () => {
+    setTarget(+b.dataset.a);
+    sendAngle(target);
+  });
+});
+document.getElementById("btnStop").addEventListener("click", sendStop);
+document.getElementById("btnZero").addEventListener("click", () => {
+  if (confirm("Jadikan posisi servo sekarang sebagai 0°?")) { sendZero(); setTarget(0); }
+});
+
+// ---- baca posisi dari ESP32 tiap 1 detik ----
+async function poll() {
+  try {
+    const res = await fetch(DB);
+    const d = await res.json();
+    if (d && typeof d.current === "number") setNeedle(d.current);
+    if (d && typeof d.target === "number" && !dragging) setTarget(d.target);
+    net.textContent = "Terhubung ✓";
+  } catch (e) {
+    net.textContent = "Tidak terhubung ke Firebase";
   }
-
-  function handlePointer(e) {
-    const rect = svg.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-    const x = ((clientX - rect.left) / rect.width) * 300;
-    const y = ((clientY - rect.top) / rect.height) * 300;
-
-    const dx = x - 150;
-    const dy = 150 - y;
-    const angleDeg = Math.atan2(dx, dy) * (180 / Math.PI);
-    setNeedleAngle(angleDeg);
-  }
-
-  svg.addEventListener('pointerdown', (e) => { isDragging = true; handlePointer(e); });
-  window.addEventListener('pointermove', (e) => { if (isDragging) handlePointer(e); });
-  window.addEventListener('pointerup', () => { isDragging = false; });
-  window.addEventListener('pointercancel', () => { isDragging = false; });
+}
+setInterval(poll, 1000);
+poll();
+setNeedle(0); setTarget(0);
 </script>
 </body>
 </html>

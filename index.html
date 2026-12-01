@@ -139,7 +139,7 @@
 </div>
 
 <script>
-  const FIREBASE_DB_URL = "https://autovoltage-regulator-default-rtdb.firebaseio.com";
+  const FIREBASE_DB_URL = "https://autovoltage-regulator-default-rtdb.asia-southeast1.firebasedatabase.app";
 
   let currentVal = 0;
   let lastSentTime = 0;
@@ -191,7 +191,7 @@
     dirEl.style.color = dirColor;
 
     const now = Date.now();
-    if (val === 0 || now - lastSentTime >= 150) {
+    if (val === 0 || now - lastSentTime >= 200) {
       lastSentTime = now;
       if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
       pushSpeedToFirebase(val);
@@ -200,7 +200,7 @@
         pendingTimer = null;
         lastSentTime = Date.now();
         pushSpeedToFirebase(currentVal);
-      }, 150);
+      }, 200);
     }
   }
 

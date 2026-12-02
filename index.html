@@ -1,175 +1,1240 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Kontrol Sudut SPT5535LV-360</title>
-<style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-  body {
-    margin: 0; padding: 16px; background: #0b1120; color: #e2e8f0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex; justify-content: center;
-  }
-  .container { width: 100%; max-width: 400px; }
-  .header { display: flex; justify-content: space-between; margin-bottom: 10px; }
-  .label-small { font-size: 11px; color: #94a3b8; letter-spacing: .8px; text-transform: uppercase; }
-  .big-val { font-size: 40px; font-weight: 700; color: #00e5ff; line-height: 1.1; }
-  .right { text-align: right; }
-  .status-val { font-size: 20px; font-weight: 700; color: #f8fafc; }
-  .card { background: #131c31; border: 1px solid #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  svg { width: 100%; max-width: 320px; height: auto; touch-action: none; cursor: pointer; display: block; margin: 0 auto; }
-  .hint { text-align: center; font-size: 12px; color: #64748b; margin-top: 8px; }
-  .row-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .row-main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  button {
-    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-    border-radius: 10px; padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer;
-  }
-  button:active { background: #334155; }
-  .btn-stop { background: #00e5ff; color: #0b1120; border: none; font-size: 16px; font-weight: 800; }
-  #net { font-size: 11px; color: #64748b; text-align: center; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPT5535LV-360 • Kontrol Knop Transformer (Firebase RTDB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateBg: '#0b111e',
+            cardBg: '#131c2e',
+            cardBorder: '#1e293b',
+            cyanGlow: '#00e5ff',
+            cyanMain: '#06b6d4',
+            amberGold: '#ffb300',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea, pre, code {
+      user-select: text;
+    }
+    body {
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    input[type="range"].cyber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].cyber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #00e5ff;
+      border: 3px solid #0b111e;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.75);
+      cursor: grab;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"].cyber-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      cursor: grabbing;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 1);
+    }
+    input[type="range"].voltage-slider::-webkit-slider-thumb {
+      background: #ffb300;
+      box-shadow: 0 0 12px rgba(255, 179, 0, 0.75);
+    }
+    input[type="range"].trafo-slider::-webkit-slider-thumb {
+      background: #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.75);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b111e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    .servo-dial-container {
+      touch-action: none;
+    }
+  </style>
 </head>
-<body>
-<div class="container">
+<body class="min-h-screen flex flex-col items-center justify-start sm:py-6 px-0 sm:px-4">
 
-  <div class="header">
-    <div>
-      <div class="label-small">Posisi Servo</div>
-      <div class="big-val"><span id="curVal">0</span>°</div>
+  <main class="w-full max-w-md bg-slateBg sm:rounded-[2rem] sm:border sm:border-slate-800/90 sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col min-h-screen sm:min-h-0">
+
+    <!-- Top App Header -->
+    <header class="px-4 pt-4 pb-3 border-b border-slate-800/70 bg-slateBg/95 backdrop-blur-md sticky top-0 z-20 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-white">SPT5535LV-360</h1>
+            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Firebase RTDB
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Kontrol Knop Transformer & Continuous Servo</p>
+        </div>
+
+        <button id="btnOpenDbModal" title="Pengaturan Endpoint Firebase" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 active:scale-95 transition text-[11px] font-semibold text-emerald-300">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+          </svg>
+          <span>Cloud</span>
+        </button>
+      </div>
+
+      <!-- Firebase RTDB Status Bar + Emergency STOP -->
+      <div class="bg-cardBg/95 rounded-xl px-3 py-2 border border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <div class="truncate">
+            <span class="text-[9px] uppercase tracking-wider text-slate-400 block">Firebase Realtime Database</span>
+            <div class="flex items-center gap-1.5">
+              <span id="activeEndpointLabel" class="text-[11px] font-mono font-bold text-cyan-300 truncate">autovoltage-regulator/servo</span>
+              <span id="cloudSyncBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono shrink-0">Menghubungkan...</span>
+            </div>
+          </div>
+        </div>
+        <button id="btnEmergencyStop" class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 active:scale-95 text-white text-[11px] font-extrabold tracking-wide shadow-md shadow-rose-500/25 shrink-0 transition">
+          STOP
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <div class="p-4 space-y-4 flex-1">
+
+      <!-- Mode Switcher Pill -->
+      <div class="bg-cardBg p-1 rounded-2xl border border-cardBorder grid grid-cols-3 gap-1">
+        <button id="modeTrafoBtn" class="py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20">
+          Knop Trafo
+        </button>
+        <button id="modeAngleBtn" class="py-2 px-2 rounded-xl text-[11px] font-semibold transition-all text-slate-400 hover:text-white">
+          Sudut 0–360°
+        </button>
+        <button id="modeContBtn" class="py-2 px-2 rounded-xl text-[11px] font-semibold transition-all text-slate-400 hover:text-white">
+          Kontinu CW/CCW
+        </button>
+      </div>
+
+      <!-- Dual Telemetry Readouts -->
+      <section class="grid grid-cols-2 gap-3 bg-cardBg/90 rounded-2xl p-4 border border-cardBorder">
+        <div class="flex flex-col justify-between">
+          <span id="lblTargetTitle" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            OUTPUT TRANSFORMER
+          </span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="displayTargetMain" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 font-mono">0 V</span>
+          </div>
+          <div class="mt-1.5 flex items-center gap-1.5">
+            <span class="text-[11px] font-mono text-cyan-300/90 bg-cyan-950/60 px-2 py-0.5 rounded-md border border-cyan-800/40">
+              PWM: <strong id="displayPwm">1500</strong> µs
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col justify-between text-right border-l border-slate-800/80 pl-3">
+          <span id="lblActualTitle" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            SUDUT KNOP SERVO
+          </span>
+          <div class="mt-1 flex items-baseline justify-end gap-1">
+            <span id="displayActualMain" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-mono">0°</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-end gap-1.5">
+            <span id="syncPulseDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="lastUpdaterLabel" class="text-[10px] text-slate-400 truncate max-w-[125px]">Siap Sinkron</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Visual Servo Gauge -->
+      <section class="bg-cardBg rounded-2xl p-4 border border-cardBorder flex flex-col items-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,229,255,0.08)_0%,transparent_70%)] pointer-events-none"></div>
+
+        <div id="dialContainer" class="servo-dial-container relative w-full max-w-[265px] aspect-square flex items-center justify-center cursor-pointer">
+          <svg id="servoDialSvg" viewBox="0 0 320 320" class="w-full h-full overflow-visible">
+            <defs>
+              <filter id="cyanGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <linearGradient id="hornMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#cbd5e1" />
+                <stop offset="50%" stop-color="#f8fafc" />
+                <stop offset="100%" stop-color="#94a3b8" />
+              </linearGradient>
+              <linearGradient id="servoBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#272e3f" />
+                <stop offset="50%" stop-color="#141926" />
+                <stop offset="100%" stop-color="#0b0e17" />
+              </linearGradient>
+              <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#d97706" />
+                <stop offset="50%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+            </defs>
+
+            <circle cx="160" cy="160" r="118" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round" />
+            <path id="progressArc" d="" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" filter="url(#cyanGlowFilter)" />
+            <g id="dialTicksGroup"></g>
+
+            <!-- SPT5535LV-360 Realistic Servo Housing -->
+            <g id="servoHousing" transform="translate(160, 160)">
+              <rect x="-25" y="-56" width="50" height="8" rx="2" fill="#1e293b" stroke="#334155" stroke-width="1" />
+              <circle cx="-18" cy="-52" r="2.2" fill="#0b111e" />
+              <circle cx="18" cy="-52" r="2.2" fill="#0b111e" />
+              <rect x="-25" y="48" width="50" height="8" rx="2" fill="#1e293b" stroke="#334155" stroke-width="1" />
+              <circle cx="-18" cy="52" r="2.2" fill="#0b111e" />
+              <circle cx="18" cy="52" r="2.2" fill="#0b111e" />
+              <rect x="-25" y="-48" width="50" height="96" rx="6" fill="url(#servoBodyGrad)" stroke="#334155" stroke-width="1.5" />
+              <rect x="-24" y="-34" width="48" height="2.5" fill="url(#goldTrim)" opacity="0.85" />
+              <rect x="-24" y="31.5" width="48" height="2.5" fill="url(#goldTrim)" opacity="0.85" />
+              <rect x="-19" y="6" width="38" height="21" rx="3" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+              <text x="0" y="15" text-anchor="middle" fill="#fbbf24" font-size="6.5" font-weight="800" font-family="JetBrains Mono, monospace">SPT5535LV</text>
+              <text x="0" y="23" text-anchor="middle" fill="#38bdf8" font-size="5.5" font-weight="700" font-family="Inter, sans-serif">360° CONT</text>
+              <circle cx="0" cy="-18" r="15" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+              <circle cx="0" cy="-18" r="11" fill="#0f172a" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 2" />
+            </g>
+
+            <!-- Rotating Servo Horn -->
+            <g id="servoHornGroup" transform="translate(160, 142) rotate(0)">
+              <line id="targetGuideLine" x1="0" y1="0" x2="0" y2="-92" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.5" />
+              <path d="M -10 0 L -5 -84 A 5 5 0 0 1 5 -84 L 10 0 A 10 10 0 0 1 -10 0 Z" fill="url(#hornMetal)" stroke="#64748b" stroke-width="1.2" />
+              <circle cx="0" cy="-78" r="2.2" fill="#0f172a" />
+              <circle cx="0" cy="-65" r="2.2" fill="#0f172a" />
+              <circle cx="0" cy="-52" r="2.2" fill="#0f172a" />
+              <circle cx="0" cy="-39" r="2.2" fill="#0f172a" />
+              <circle cx="0" cy="0" r="7" fill="#334155" stroke="#94a3b8" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="3" fill="#0f172a" />
+              <line x1="-2" y1="0" x2="2" y2="0" stroke="#94a3b8" stroke-width="1" />
+            </g>
+
+            <!-- Interactive Draggable Handle Knob -->
+            <g id="dragHandle" transform="translate(160, 42)">
+              <circle cx="0" cy="0" r="14" fill="#00e5ff" fill-opacity="0.2" />
+              <circle cx="0" cy="0" r="7" fill="#00e5ff" stroke="#0b111e" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="text-center mt-1 space-y-0.5">
+          <p class="text-xs font-medium text-slate-300">Tampak atas: tuas continuous servo SPT5535LV-360</p>
+          <p id="dialHintText" class="text-[11px] text-slate-400">Pilih tegangan bukaan di bawah atau seret busur (lepas untuk mengirim)</p>
+        </div>
+      </section>
+
+      <!-- Kontrol Knop Transformer (Variac AC 0V - 260V) -->
+      <section id="trafoControlCard" class="bg-cardBg rounded-2xl p-4 border border-emerald-500/30 shadow-[0_0_25px_-10px_rgba(16,185,129,0.25)] space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-white">Kontrol Knop Transformer (Variac)</h2>
+              <p class="text-[11px] text-slate-400">Mode Sudut-ke-Durasi + Auto-Stop • 0V – 260V</p>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <span id="trafoVoltBigDisplay" class="text-2xl font-extrabold font-mono text-emerald-400">0 V</span>
+            <span id="trafoAngleSubDisplay" class="block text-[10px] font-mono text-slate-400">Sudut: 0.0°</span>
+          </div>
+        </div>
+
+        <!-- Fine Tune Trafo Slider & -1V / +1V Buttons -->
+        <div class="flex items-center gap-2.5 pt-0.5">
+          <button id="btnTrafoMinus" class="w-11 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-mono text-xs font-bold flex items-center justify-center transition">
+            -1V
+          </button>
+          <div class="flex-1 flex flex-col">
+            <input id="trafoSlider" type="range" min="0" max="260" step="1" value="0" class="cyber-slider trafo-slider w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5 px-0.5">
+              <span>0V</span>
+              <span>110V</span>
+              <span class="text-emerald-400 font-semibold">220V PLN</span>
+              <span>260V</span>
+            </div>
+          </div>
+          <button id="btnTrafoPlus" class="w-11 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-mono text-xs font-bold flex items-center justify-center transition">
+            +1V
+          </button>
+        </div>
+
+        <!-- Voltage Opening Buttons Grid -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-300">Pilih Bukaan Tegangan Transformer (Volt):</span>
+            <button id="btnToggleCalib" class="text-[11px] font-medium text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              </svg>
+              Kalibrasi Knop
+            </button>
+          </div>
+          <div id="trafoVoltageGrid" class="grid grid-cols-5 sm:grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <!-- Collapsible Calibration Panel -->
+        <div id="trafoCalibPanel" class="hidden bg-slateBg/95 rounded-xl p-3 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-cyan-300">Kalibrasi Sudut & Kecepatan Gerak</span>
+            <span id="calibSpanBadge" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">0° → 360°</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <label class="text-slate-400 block mb-1">Sudut 0V:</label>
+              <input id="calibMinAngle" type="number" min="0" max="350" value="0" class="w-full bg-cardBg border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Sudut 260V:</label>
+              <input id="calibMaxAngle" type="number" min="10" max="360" value="360" class="w-full bg-cardBg border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">Speed (%):</label>
+              <input id="calibMoveSpeed" type="number" min="20" max="100" value="50" class="w-full bg-cardBg border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+              <input id="calibInvertDir" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-0" />
+              <span>Balik Arah (CCW)</span>
+            </label>
+            <button id="btnResetCalib" class="text-[10px] font-semibold text-amber-400 hover:underline">Reset Default</button>
+          </div>
+          <div class="pt-1 border-t border-slate-800 flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-400 leading-tight">Sinkronkan posisi fisik knop saat ini ke 0° tanpa memutar motor:</span>
+            <button id="btnSetZeroPos" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold text-[10px] shrink-0 transition">
+              Set Posisi 0°
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Position / Rotation Controls Card -->
+      <section class="bg-cardBg rounded-2xl p-4 border border-cardBorder space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 id="panelControlTitle" class="text-sm font-bold text-white">Atur Posisi Sudut Manual</h2>
+          <span id="rotationDirBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+            0° (Knop 0V)
+          </span>
+        </div>
+
+        <!-- Auto-Stop Toggle (Visible in Continuous Mode) -->
+        <div id="autoStopRow" class="hidden items-center justify-between bg-slateBg/90 px-3 py-2 rounded-xl border border-slate-800">
+          <div>
+            <span class="text-xs font-semibold text-cyan-300 block">Auto-Stop Saat Lepas Sentuhan</span>
+            <span class="text-[10px] text-slate-400">Otomatis kirim 1500 µs (STOP) ketika slider/dial dilepas</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="chkAutoStop" type="checkbox" checked class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+          </label>
+        </div>
+
+        <div>
+          <input id="positionSlider" type="range" min="0" max="360" step="1" value="0" class="cyber-slider w-full" />
+          <div id="sliderScaleLabels" class="flex justify-between text-[11px] font-mono text-slate-400 mt-2">
+            <span>0°</span>
+            <span class="text-cyan-400 font-semibold">180° tengah</span>
+            <span>360°</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="btnStepMinus" class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700/80 text-sm font-bold text-slate-200 transition">
+            -5°
+          </button>
+          <button id="btnCenterStop" class="py-3 px-4 rounded-xl bg-cyanMain hover:bg-cyanGlow active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition">
+            STOP
+          </button>
+          <button id="btnStepPlus" class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700/80 text-sm font-bold text-slate-200 transition">
+            +5°
+          </button>
+        </div>
+
+        <div id="presetGrid" class="grid grid-cols-5 gap-1.5 pt-0.5"></div>
+      </section>
+
+      <!-- Reference Supply Voltage Panel (4.8V - 8.4V) -->
+      <section class="bg-cardBg rounded-2xl p-4 border border-cardBorder space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-white">Referensi Suplai Servo (VCC)</h2>
+              <p class="text-[11px] text-slate-400">Rekomendasi SPT5535LV: 5.0V–6.0V (min. 3A)</p>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <span id="voltageValueDisplay" class="text-xl font-extrabold font-mono text-amberGold">6.0 V</span>
+            <div id="voltageStatusBadge" class="text-[10px] font-semibold text-emerald-400">Tegangan Nominal Aman</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button id="btnVoltDown" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-mono text-xs font-bold flex items-center justify-center transition">
+            -0.1
+          </button>
+          <div class="flex-1 flex flex-col">
+            <input id="voltageSlider" type="range" min="4.8" max="8.4" step="0.1" value="6.0" class="cyber-slider voltage-slider w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5 px-0.5">
+              <span>4.8V</span>
+              <span>6.0V</span>
+              <span>7.4V</span>
+              <span class="text-rose-400">8.4V</span>
+            </div>
+          </div>
+          <button id="btnVoltUp" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-mono text-xs font-bold flex items-center justify-center transition">
+            +0.1
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
+            <span class="block text-[10px] text-slate-400">Est. Torsi</span>
+            <span id="metricTorque" class="text-xs font-bold font-mono text-white mt-0.5 block">32.0 kg·cm</span>
+          </div>
+          <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
+            <span class="block text-[10px] text-slate-400">Kecepatan</span>
+            <span id="metricSpeed" class="text-xs font-bold font-mono text-cyan-300 mt-0.5 block">58 RPM</span>
+          </div>
+          <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
+            <span class="block text-[10px] text-slate-400">Arus Beban</span>
+            <span id="metricCurrent" class="text-xs font-bold font-mono text-amber-300 mt-0.5 block">2.4 A</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Telemetry Command Footer Bar -->
+      <footer class="bg-slateBg/90 rounded-xl px-3.5 py-2.5 border border-slate-800/80 flex items-center justify-between gap-2">
+        <div class="truncate">
+          <span class="text-[10px] uppercase tracking-wider text-slate-500 block">Payload Firebase RTDB (PUT /servo.json)</span>
+          <code id="liveCommandPreview" class="text-[11px] font-mono text-cyan-400">Siap mengirim perintah...</code>
+        </div>
+        <span id="txIndicator" class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-mono shrink-0">
+          IDLE
+        </span>
+      </footer>
     </div>
-    <div class="right">
-      <div class="label-small">Target</div>
-      <div class="status-val"><span id="tgtVal">0</span>°</div>
+  </main>
+
+  <!-- MODAL: Pengaturan Endpoint Firebase RTDB -->
+  <div id="dbModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-cardBg border border-slate-700 rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Konfigurasi Firebase RTDB</h3>
+          <p class="text-xs text-slate-400">Terhubung langsung ke region asia-southeast1</p>
+        </div>
+        <button id="btnCloseDbModal" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="bg-slateBg p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-cyan-300">URL Endpoint Firebase (.json)</span>
+            <span id="mySessionIdBadge" class="text-[10px] font-mono text-slate-400">ID: ...</span>
+          </div>
+          <input id="firebaseUrlInput" type="text" class="w-full bg-cardBg border border-slate-700 rounded-xl px-3 py-2 font-mono text-[11px] text-white focus:outline-none focus:border-cyan-500" />
+          <div class="flex gap-2">
+            <button id="btnSaveFirebaseUrl" class="flex-1 py-2 rounded-xl bg-cyanMain hover:bg-cyanGlow text-slate-950 font-bold transition">
+              Simpan & Tes Koneksi
+            </button>
+            <button id="btnResetFirebaseUrl" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold border border-slate-700 transition">
+              Default
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Halaman ini terhubung langsung lewat REST API Firebase RTDB, siap di-host di <strong>GitHub Pages</strong> tanpa memerlukan SDK tambahan.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <svg id="gauge" viewBox="0 0 300 300">
-      <circle cx="150" cy="150" r="120" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
-      <g id="ticks"></g>
-      <!-- penanda target -->
-      <g id="tgtMark">
-        <circle cx="150" cy="38" r="8" fill="none" stroke="#f59e0b" stroke-width="3"/>
-      </g>
-      <!-- jarum posisi sekarang -->
-      <g id="needle">
-        <line x1="150" y1="150" x2="150" y2="48" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/>
-      </g>
-      <circle cx="150" cy="150" r="9" fill="#00e5ff"/>
-    </svg>
-    <div class="hint">Geser/klik gauge untuk memilih sudut, lepas untuk mengirim</div>
+  <!-- Toast Notification -->
+  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border border-cyan-500/40 px-4 py-2 rounded-full text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Berhasil!
   </div>
 
-  <div class="row-presets">
-    <button data-a="0">0°</button>
-    <button data-a="90">90°</button>
-    <button data-a="180">180°</button>
-    <button data-a="270">270°</button>
-  </div>
+  <script>
+    const DEFAULT_FIREBASE_URL = "https://autovoltage-regulator-default-rtdb.asia-southeast1.firebasedatabase.app/servo.json";
 
-  <div class="row-main">
-    <button class="btn-stop" id="btnStop">STOP</button>
-    <button id="btnZero">Set 0° di sini</button>
-  </div>
+    const TRAFO_VOLTAGES = [
+      0, 10, 20, 30, 40, 50, 60, 80, 90, 100, 110, 120, 130,
+      140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260
+    ];
 
-  <p id="net">Menghubungkan…</p>
-</div>
+    const state = {
+      firebaseUrl: localStorage.getItem('spt_firebase_url') || DEFAULT_FIREBASE_URL,
+      clientId: 'WEB-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+      mode: 'transformer',
+      trafoVoltage: 0,
+      calibMinAngle: 0,
+      calibMaxAngle: 360,
+      calibInvert: false,
+      moveSpeedPct: 50,
+      targetAngle: 0,
+      actualAngle: 0,
+      targetSpeed: 0,
+      actualSpeed: 0,
+      continuousPos: 0,
+      autoStopOnRelease: true,
+      voltage: 6.0,
+      pwm: 1500,
+      isDragging: false,
+      lastWriteTime: 0,
+      lastRemoteCmdId: 0
+    };
 
-<script>
-const DB = "https://autovoltage-regulator-default-rtdb.asia-southeast1.firebasedatabase.app/servo.json";
+    // DOM References
+    const modeTrafoBtn = document.getElementById('modeTrafoBtn');
+    const modeAngleBtn = document.getElementById('modeAngleBtn');
+    const modeContBtn = document.getElementById('modeContBtn');
+    const lblTargetTitle = document.getElementById('lblTargetTitle');
+    const lblActualTitle = document.getElementById('lblActualTitle');
+    const displayTargetMain = document.getElementById('displayTargetMain');
+    const displayActualMain = document.getElementById('displayActualMain');
+    const displayPwm = document.getElementById('displayPwm');
+    const lastUpdaterLabel = document.getElementById('lastUpdaterLabel');
+    const btnEmergencyStop = document.getElementById('btnEmergencyStop');
 
-const gauge  = document.getElementById("gauge");
-const needle = document.getElementById("needle");
-const tgtMark = document.getElementById("tgtMark");
-const curVal = document.getElementById("curVal");
-const tgtVal = document.getElementById("tgtVal");
-const net    = document.getElementById("net");
+    const dialContainer = document.getElementById('dialContainer');
+    const servoDialSvg = document.getElementById('servoDialSvg');
+    const dialTicksGroup = document.getElementById('dialTicksGroup');
+    const progressArc = document.getElementById('progressArc');
+    const servoHornGroup = document.getElementById('servoHornGroup');
+    const targetGuideLine = document.getElementById('targetGuideLine');
+    const dragHandle = document.getElementById('dragHandle');
+    const dialHintText = document.getElementById('dialHintText');
 
-let target = 0, dragging = false;
+    const trafoVoltBigDisplay = document.getElementById('trafoVoltBigDisplay');
+    const trafoAngleSubDisplay = document.getElementById('trafoAngleSubDisplay');
+    const trafoSlider = document.getElementById('trafoSlider');
+    const btnTrafoMinus = document.getElementById('btnTrafoMinus');
+    const btnTrafoPlus = document.getElementById('btnTrafoPlus');
+    const trafoVoltageGrid = document.getElementById('trafoVoltageGrid');
+    const btnToggleCalib = document.getElementById('btnToggleCalib');
+    const trafoCalibPanel = document.getElementById('trafoCalibPanel');
+    const calibMinAngle = document.getElementById('calibMinAngle');
+    const calibMaxAngle = document.getElementById('calibMaxAngle');
+    const calibMoveSpeed = document.getElementById('calibMoveSpeed');
+    const calibInvertDir = document.getElementById('calibInvertDir');
+    const calibSpanBadge = document.getElementById('calibSpanBadge');
+    const btnResetCalib = document.getElementById('btnResetCalib');
+    const btnSetZeroPos = document.getElementById('btnSetZeroPos');
 
-// gambar tick tiap 30°
-const ticks = document.getElementById("ticks");
-for (let a = 0; a < 360; a += 30) {
-  const r1 = 108, r2 = 120, rad = (a - 90) * Math.PI / 180;
-  const x1 = 150 + r1 * Math.cos(rad), y1 = 150 + r1 * Math.sin(rad);
-  const x2 = 150 + r2 * Math.cos(rad), y2 = 150 + r2 * Math.sin(rad);
-  ticks.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="2"/>`;
-  if (a % 90 === 0) {
-    const tx = 150 + 92 * Math.cos(rad), ty = 150 + 92 * Math.sin(rad) + 4;
-    ticks.innerHTML += `<text x="${tx}" y="${ty}" fill="#94a3b8" font-size="12" text-anchor="middle">${a}</text>`;
-  }
-}
+    const voltageSlider = document.getElementById('voltageSlider');
+    const voltageValueDisplay = document.getElementById('voltageValueDisplay');
+    const voltageStatusBadge = document.getElementById('voltageStatusBadge');
+    const metricTorque = document.getElementById('metricTorque');
+    const metricSpeed = document.getElementById('metricSpeed');
+    const metricCurrent = document.getElementById('metricCurrent');
+    const btnVoltDown = document.getElementById('btnVoltDown');
+    const btnVoltUp = document.getElementById('btnVoltUp');
 
-function setNeedle(deg) {
-  needle.setAttribute("transform", `rotate(${deg} 150 150)`);
-  curVal.textContent = Math.round(deg);
-}
-function setTarget(deg) {
-  target = ((Math.round(deg) % 360) + 360) % 360;
-  tgtMark.setAttribute("transform", `rotate(${target} 150 150)`);
-  tgtVal.textContent = target;
-}
+    const panelControlTitle = document.getElementById('panelControlTitle');
+    const rotationDirBadge = document.getElementById('rotationDirBadge');
+    const autoStopRow = document.getElementById('autoStopRow');
+    const chkAutoStop = document.getElementById('chkAutoStop');
+    const positionSlider = document.getElementById('positionSlider');
+    const sliderScaleLabels = document.getElementById('sliderScaleLabels');
+    const btnStepMinus = document.getElementById('btnStepMinus');
+    const btnCenterStop = document.getElementById('btnCenterStop');
+    const btnStepPlus = document.getElementById('btnStepPlus');
+    const presetGrid = document.getElementById('presetGrid');
+    const liveCommandPreview = document.getElementById('liveCommandPreview');
+    const txIndicator = document.getElementById('txIndicator');
 
-// sudut dari posisi pointer: 0° di atas, searah jarum jam
-function angleFromEvent(e) {
-  const r = gauge.getBoundingClientRect();
-  const dx = e.clientX - (r.left + r.width / 2);
-  const dy = e.clientY - (r.top + r.height / 2);
-  let a = Math.atan2(dx, -dy) * 180 / Math.PI;
-  return (a + 360) % 360;
-}
+    const cloudStatusDot = document.getElementById('cloudStatusDot');
+    const cloudSyncBadge = document.getElementById('cloudSyncBadge');
 
-// ---- kirim perintah ----
-function send(obj) {
-  obj.cmdId = Date.now();
-  return fetch(DB, { method: "PATCH", body: JSON.stringify(obj) })
-    .then(() => net.textContent = "Terkirim ✓")
-    .catch(() => net.textContent = "Gagal mengirim");
-}
-const sendAngle = d => send({ cmd: "move", target: d });
-const sendStop  = () => send({ cmd: "stop" });
-const sendZero  = () => send({ cmd: "zero" });
+    const dbModal = document.getElementById('dbModal');
+    const btnOpenDbModal = document.getElementById('btnOpenDbModal');
+    const btnCloseDbModal = document.getElementById('btnCloseDbModal');
+    const firebaseUrlInput = document.getElementById('firebaseUrlInput');
+    const btnSaveFirebaseUrl = document.getElementById('btnSaveFirebaseUrl');
+    const btnResetFirebaseUrl = document.getElementById('btnResetFirebaseUrl');
+    const mySessionIdBadge = document.getElementById('mySessionIdBadge');
+    const toastMsg = document.getElementById('toastMsg');
 
-// ---- interaksi gauge ----
-gauge.addEventListener("pointerdown", e => {
-  dragging = true; gauge.setPointerCapture(e.pointerId);
-  setTarget(angleFromEvent(e));
-});
-gauge.addEventListener("pointermove", e => { if (dragging) setTarget(angleFromEvent(e)); });
-gauge.addEventListener("pointerup", () => {
-  if (!dragging) return;
-  dragging = false;
-  sendAngle(target);
-});
+    mySessionIdBadge.textContent = `ID: ${state.clientId}`;
+    firebaseUrlInput.value = state.firebaseUrl;
 
-document.querySelectorAll(".row-presets button").forEach(b => {
-  b.addEventListener("click", () => {
-    setTarget(+b.dataset.a);
-    sendAngle(target);
-  });
-});
-document.getElementById("btnStop").addEventListener("click", sendStop);
-document.getElementById("btnZero").addEventListener("click", () => {
-  if (confirm("Jadikan posisi servo sekarang sebagai 0°?")) { sendZero(); setTarget(0); }
-});
+    function speedToContinuousPwm(speedVal) {
+      const s = Math.max(-100, Math.min(100, Math.round(speedVal)));
+      if (s === 0) return 1500;
+      if (s > 0) return Math.round(1550 + ((s - 1) / 99) * 450);
+      return Math.round(1450 - ((Math.abs(s) - 1) / 99) * 450);
+    }
 
-// ---- baca posisi dari ESP32 tiap 1 detik ----
-async function poll() {
-  try {
-    const res = await fetch(DB);
-    const d = await res.json();
-    if (d && typeof d.current === "number") setNeedle(d.current);
-    if (d && typeof d.target === "number" && !dragging) setTarget(d.target);
-    net.textContent = "Terhubung ✓";
-  } catch (e) {
-    net.textContent = "Tidak terhubung ke Firebase";
-  }
-}
-setInterval(poll, 1000);
-poll();
-setNeedle(0); setTarget(0);
-</script>
+    let writeDebounceTimer = null;
+
+    async function sendToFirebase(cmdType, immediate = false) {
+      const execute = async () => {
+        const now = Date.now();
+        state.lastWriteTime = now;
+        state.lastRemoteCmdId = now;
+
+        const payload = {
+          mode: state.mode,
+          cmdType: cmdType,
+          cmdId: now,
+          trafoVoltage: state.trafoVoltage,
+          targetAngle: Math.round(state.targetAngle),
+          speed: cmdType === 'speed' ? Math.round(state.targetSpeed) : 0,
+          moveSpeedPct: state.moveSpeedPct,
+          vccVoltage: Number(state.voltage.toFixed(1)),
+          calibMinAngle: state.calibMinAngle,
+          calibMaxAngle: state.calibMaxAngle,
+          calibInvert: state.calibInvert,
+          updatedBy: state.clientId,
+          updatedAt: now
+        };
+
+        liveCommandPreview.textContent = JSON.stringify({
+          cmd: payload.cmdType,
+          v: payload.trafoVoltage + 'V',
+          deg: payload.targetAngle + '°',
+          spd: payload.speed + '%'
+        });
+
+        txIndicator.textContent = 'SENDING';
+        txIndicator.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[10px] font-mono shrink-0';
+
+        try {
+          const res = await fetch(state.firebaseUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+
+          cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+          cloudSyncBadge.textContent = 'RTDB Online';
+          lastUpdaterLabel.textContent = `Terkirim (${cmdType.toUpperCase()})`;
+          txIndicator.textContent = 'OK';
+          txIndicator.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono shrink-0';
+        } catch (err) {
+          console.error('Firebase PUT error:', err);
+          cloudStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          cloudSyncBadge.textContent = 'Gagal Kirim';
+          txIndicator.textContent = 'ERR';
+          txIndicator.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40 text-[10px] font-mono shrink-0';
+        }
+      };
+
+      clearTimeout(writeDebounceTimer);
+      if (immediate) execute();
+      else writeDebounceTimer = setTimeout(execute, 140);
+    }
+
+    async function pollFromFirebase() {
+      if (state.isDragging || Date.now() - state.lastWriteTime < 1200) return;
+      try {
+        const res = await fetch(state.firebaseUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        cloudStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        cloudSyncBadge.textContent = 'RTDB Online';
+
+        if (!data || data.updatedBy === state.clientId) return;
+        if (data.cmdId && data.cmdId === state.lastRemoteCmdId) return;
+        state.lastRemoteCmdId = data.cmdId || 0;
+
+        if (typeof data.calibMinAngle === 'number') {
+          state.calibMinAngle = data.calibMinAngle;
+          calibMinAngle.value = data.calibMinAngle;
+        }
+        if (typeof data.calibMaxAngle === 'number') {
+          state.calibMaxAngle = data.calibMaxAngle;
+          calibMaxAngle.value = data.calibMaxAngle;
+        }
+        if (typeof data.calibInvert === 'boolean') {
+          state.calibInvert = data.calibInvert;
+          calibInvertDir.checked = data.calibInvert;
+        }
+        if (typeof data.moveSpeedPct === 'number') {
+          state.moveSpeedPct = data.moveSpeedPct;
+          calibMoveSpeed.value = data.moveSpeedPct;
+        }
+        updateCalibrationBadgeOnly();
+
+        if (data.mode && data.mode !== state.mode) setMode(data.mode, false);
+        if (typeof data.trafoVoltage === 'number') state.trafoVoltage = data.trafoVoltage;
+        if (typeof data.targetAngle === 'number') state.targetAngle = data.targetAngle;
+        if (typeof data.speed === 'number') state.targetSpeed = data.speed;
+        if (typeof data.vccVoltage === 'number') {
+          state.voltage = data.vccVoltage;
+          updateVoltageMetrics();
+        }
+
+        lastUpdaterLabel.textContent = `Sync: ${data.updatedBy || 'Remote'}`;
+        syncControlsUI();
+      } catch (err) {
+        cloudStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        cloudSyncBadge.textContent = 'Cek Koneksi';
+      }
+    }
+
+    function buildTrafoVoltageButtons() {
+      trafoVoltageGrid.innerHTML = TRAFO_VOLTAGES.map(v => {
+        const isPln = v === 220;
+        return `
+          <button data-trafo-v="${v}" class="trafo-volt-btn py-2 px-1 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border ${isPln ? 'border-emerald-500/40' : 'border-slate-700/80'} text-xs font-mono font-bold text-slate-200 transition flex flex-col items-center justify-center">
+            <span>${v}V</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.trafo-volt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTransformerVoltage(parseInt(btn.dataset.trafoV, 10), true, true);
+        });
+      });
+    }
+
+    function trafoVoltageToAngle(volt) {
+      const clampedV = Math.max(0, Math.min(260, volt));
+      const ratio = clampedV / 260;
+      const minA = state.calibMinAngle;
+      const maxA = state.calibMaxAngle;
+      const angle = state.calibInvert
+        ? maxA - ratio * (maxA - minA)
+        : minA + ratio * (maxA - minA);
+      return Math.max(0, Math.min(360, angle));
+    }
+
+    function angleToTrafoVoltage(angle) {
+      const minA = state.calibMinAngle;
+      const maxA = state.calibMaxAngle;
+      if (maxA === minA) return 0;
+      const ratio = state.calibInvert
+        ? (maxA - angle) / (maxA - minA)
+        : (angle - minA) / (maxA - minA);
+      return Math.round(Math.max(0, Math.min(1, ratio)) * 260);
+    }
+
+    function setTransformerVoltage(volt, autoSwitchMode = false, sendNow = true) {
+      if (autoSwitchMode && state.mode !== 'transformer') setMode('transformer', false);
+      state.trafoVoltage = Math.max(0, Math.min(260, Math.round(volt)));
+      state.targetAngle = trafoVoltageToAngle(state.trafoVoltage);
+      syncControlsUI();
+      if (sendNow) sendToFirebase('angle', true);
+    }
+
+    function buildDialTicks() {
+      const cx = 160, cy = 160, radius = 118;
+      let svgContent = '';
+      for (let deg = 0; deg < 360; deg += 15) {
+        const isMajor = deg % 45 === 0;
+        const rad = (deg - 90) * (Math.PI / 180);
+        const innerR = isMajor ? radius - 14 : radius - 8;
+        const outerR = radius - 3;
+        const x1 = cx + innerR * Math.cos(rad);
+        const y1 = cy + innerR * Math.sin(rad);
+        const x2 = cx + outerR * Math.cos(rad);
+        const y2 = cy + outerR * Math.sin(rad);
+        svgContent += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isMajor ? '#64748b' : '#334155'}" stroke-width="${isMajor ? '2' : '1'}" />`;
+        if (isMajor) {
+          const labelR = radius + 17;
+          const lx = cx + labelR * Math.cos(rad);
+          const ly = cy + labelR * Math.sin(rad) + 3.5;
+          svgContent += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${deg === 180 ? '#00e5ff' : '#94a3b8'}" font-size="10" font-weight="${deg === 180 ? '700' : '500'}" font-family="JetBrains Mono, monospace">${deg}°</text>`;
+        }
+      }
+      dialTicksGroup.innerHTML = svgContent;
+    }
+
+    function polarToCartesian(cx, cy, r, angleInDegrees) {
+      const rad = (angleInDegrees - 90) * Math.PI / 180.0;
+      return { x: cx + (r * Math.cos(rad)), y: cy + (r * Math.sin(rad)) };
+    }
+
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      if (Math.abs(endAngle - startAngle) < 0.5) return '';
+      if (Math.abs(endAngle - startAngle) >= 359.9) {
+        const p1 = polarToCartesian(cx, cy, r, 0);
+        const p2 = polarToCartesian(cx, cy, r, 180);
+        return `M ${p1.x} ${p1.y} A ${r} ${r} 0 1 1 ${p2.x} ${p2.y} A ${r} ${r} 0 1 1 ${p1.x} ${p1.y}`;
+      }
+      const start = polarToCartesian(cx, cy, r, startAngle);
+      const end = polarToCartesian(cx, cy, r, endAngle);
+      const diff = endAngle - startAngle;
+      const sweepFlag = diff >= 0 ? 1 : 0;
+      const largeArcFlag = Math.abs(diff) <= 180 ? '0' : '1';
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} ${sweepFlag} ${end.x} ${end.y}`;
+    }
+
+    function updateVoltageMetrics() {
+      const v = state.voltage;
+      voltageValueDisplay.textContent = `${v.toFixed(1)} V`;
+      voltageSlider.value = v;
+      const ratio = (v - 4.8) / (7.4 - 4.8);
+      metricTorque.textContent = `${(28.0 + ratio * 7.0).toFixed(1)} kg·cm`;
+      metricSpeed.textContent = `${Math.round(52 + ratio * 14)} RPM`;
+      metricCurrent.textContent = `${(1.9 + ratio * 1.1).toFixed(1)} A`;
+
+      if (v > 7.4) {
+        voltageValueDisplay.className = 'text-xl font-extrabold font-mono text-rose-400';
+        voltageStatusBadge.textContent = 'Peringatan Over-Volt (>7.4V)';
+        voltageStatusBadge.className = 'text-[10px] font-semibold text-rose-400';
+      } else if (v >= 6.8) {
+        voltageValueDisplay.className = 'text-xl font-extrabold font-mono text-amberGold';
+        voltageStatusBadge.textContent = 'Mode Torsi Tinggi (LiPo 2S)';
+        voltageStatusBadge.className = 'text-[10px] font-semibold text-amber-400';
+      } else {
+        voltageValueDisplay.className = 'text-xl font-extrabold font-mono text-amberGold';
+        voltageStatusBadge.textContent = 'Tegangan Nominal Aman';
+        voltageStatusBadge.className = 'text-[10px] font-semibold text-emerald-400';
+      }
+    }
+
+    function syncControlsUI() {
+      const roundedAngle = Math.round(state.targetAngle);
+      trafoVoltBigDisplay.textContent = `${state.trafoVoltage} V`;
+      trafoAngleSubDisplay.textContent = `Sudut Knop: ${state.targetAngle.toFixed(1)}°`;
+      trafoSlider.value = state.trafoVoltage;
+
+      document.querySelectorAll('.trafo-volt-btn').forEach(btn => {
+        const bv = parseInt(btn.dataset.trafoV, 10);
+        if (bv === state.trafoVoltage) {
+          btn.className = 'trafo-volt-btn py-2 px-1 rounded-xl bg-emerald-500 text-slate-950 border border-emerald-300 shadow-md shadow-emerald-500/30 text-xs font-mono font-extrabold transition flex flex-col items-center justify-center';
+        } else {
+          const isPln = bv === 220;
+          btn.className = `trafo-volt-btn py-2 px-1 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border ${isPln ? 'border-emerald-500/40 text-emerald-300' : 'border-slate-700/80 text-slate-200'} text-xs font-mono font-bold transition flex flex-col items-center justify-center`;
+        }
+      });
+
+      if (state.mode === 'transformer') {
+        state.pwm = 1500;
+        displayTargetMain.textContent = `${state.trafoVoltage} V`;
+        displayTargetMain.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-400 font-mono';
+        displayPwm.textContent = '1500';
+        positionSlider.value = roundedAngle;
+        rotationDirBadge.textContent = `${roundedAngle}° (Knop ${state.trafoVoltage}V)`;
+        updatePresetsHighlight(roundedAngle);
+      } else if (state.mode === 'angle') {
+        state.pwm = 1500;
+        displayTargetMain.textContent = `${roundedAngle}°`;
+        displayTargetMain.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-cyanGlow font-mono';
+        displayPwm.textContent = '1500';
+        positionSlider.value = roundedAngle;
+        rotationDirBadge.textContent = `Target: ${roundedAngle}° (Auto-Stop)`;
+        updatePresetsHighlight(roundedAngle);
+      } else {
+        const spd = Math.round(state.targetSpeed);
+        state.pwm = speedToContinuousPwm(spd);
+        const sign = spd > 0 ? '+' : '';
+        displayTargetMain.textContent = `${sign}${spd}%`;
+        displayTargetMain.className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-cyanGlow font-mono';
+        displayPwm.textContent = state.pwm;
+        positionSlider.value = spd;
+        if (spd < 0) rotationDirBadge.textContent = `Putar CCW (${Math.abs(spd)}%)`;
+        else if (spd > 0) rotationDirBadge.textContent = `Putar CW (${spd}%)`;
+        else rotationDirBadge.textContent = 'STOP (1500 µs)';
+        updatePresetsHighlight(spd);
+      }
+    }
+
+    function updatePresetsHighlight(val) {
+      document.querySelectorAll('.pos-preset').forEach(btn => {
+        const bval = parseInt(btn.dataset.val, 10);
+        if (bval === val) {
+          btn.className = 'pos-preset py-2 rounded-xl bg-cyan-500/20 border border-cyan-500/50 text-xs font-mono font-bold text-cyan-300 transition';
+        } else {
+          btn.className = 'pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition';
+        }
+      });
+    }
+
+    function triggerEmergencyStop() {
+      state.targetSpeed = 0;
+      syncControlsUI();
+      sendToFirebase('stop', true);
+      showToast('STOP darurat dikirim ke ESP32 (1500 µs)');
+    }
+
+    function setMode(newMode, shouldSendStop = false) {
+      state.mode = newMode;
+      modeTrafoBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold transition-all text-slate-400 hover:text-white';
+      modeAngleBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold transition-all text-slate-400 hover:text-white';
+      modeContBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold transition-all text-slate-400 hover:text-white';
+
+      if (newMode === 'transformer') {
+        modeTrafoBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20';
+        lblTargetTitle.textContent = 'OUTPUT TRANSFORMER';
+        lblActualTitle.textContent = 'SUDUT KNOP SERVO';
+        panelControlTitle.textContent = 'Atur Posisi Sudut Manual';
+        dialHintText.textContent = 'Pilih tegangan bukaan di bawah atau seret busur (lepas untuk mengirim)';
+        autoStopRow.classList.add('hidden');
+        autoStopRow.classList.remove('flex');
+        setupAngleControls();
+      } else if (newMode === 'angle') {
+        modeAngleBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20';
+        lblTargetTitle.textContent = 'SUDUT TARGET';
+        lblActualTitle.textContent = 'ESTIMASI POSISI';
+        panelControlTitle.textContent = 'Atur Posisi Sudut (Durasi + Auto-Stop)';
+        dialHintText.textContent = 'Seret tuas ke sudut tujuan 0°–360°, lepas untuk memutar servo';
+        autoStopRow.classList.add('hidden');
+        autoStopRow.classList.remove('flex');
+        setupAngleControls();
+      } else {
+        modeContBtn.className = 'py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20';
+        lblTargetTitle.textContent = 'KECEPATAN TARGET';
+        lblActualTitle.textContent = 'PUTARAN AKTUAL';
+        panelControlTitle.textContent = 'Atur Kecepatan & Arah Putar';
+        dialHintText.textContent = 'Seret kiri (CCW) atau kanan (CW) untuk memutar langsung';
+        autoStopRow.classList.remove('hidden');
+        autoStopRow.classList.add('flex');
+
+        state.targetSpeed = 0;
+        positionSlider.min = -100;
+        positionSlider.max = 100;
+        positionSlider.value = 0;
+        sliderScaleLabels.innerHTML = `<span>-100% CCW</span><span class="text-cyan-400 font-semibold">0% STOP</span><span>+100% CW</span>`;
+        btnStepMinus.textContent = '-10%';
+        btnCenterStop.textContent = 'STOP';
+        btnStepPlus.textContent = '+10%';
+        presetGrid.innerHTML = `
+          <button data-val="-100" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">-100%</button>
+          <button data-val="-50" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">-50%</button>
+          <button data-val="0" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">STOP</button>
+          <button data-val="50" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">+50%</button>
+          <button data-val="100" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">+100%</button>
+        `;
+      }
+
+      bindPresetButtons();
+      syncControlsUI();
+      if (shouldSendStop) sendToFirebase('stop', true);
+    }
+
+    function setupAngleControls() {
+      positionSlider.min = 0;
+      positionSlider.max = 360;
+      positionSlider.value = Math.round(state.targetAngle);
+      sliderScaleLabels.innerHTML = `<span>0°</span><span class="text-cyan-400 font-semibold">180° tengah</span><span>360°</span>`;
+      btnStepMinus.textContent = '-5°';
+      btnCenterStop.textContent = 'STOP';
+      btnStepPlus.textContent = '+5°';
+      presetGrid.innerHTML = `
+        <button data-val="0" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">0°</button>
+        <button data-val="90" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">90°</button>
+        <button data-val="180" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">180°</button>
+        <button data-val="270" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">270°</button>
+        <button data-val="360" class="pos-preset py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-mono font-semibold text-slate-300 transition">360°</button>
+      `;
+    }
+
+    function handleDialPointer(clientX, clientY) {
+      const rect = servoDialSvg.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+      if (angle < 0) angle += 360;
+
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        state.targetAngle = Math.round(angle);
+        state.trafoVoltage = angleToTrafoVoltage(state.targetAngle);
+        syncControlsUI();
+      } else {
+        state.targetSpeed = angle <= 180
+          ? Math.round((angle / 180) * 100)
+          : Math.round(((angle - 360) / 180) * 100);
+        syncControlsUI();
+        sendToFirebase('speed', false);
+      }
+    }
+
+    dialContainer.addEventListener('pointerdown', (e) => {
+      state.isDragging = true;
+      dialContainer.setPointerCapture(e.pointerId);
+      handleDialPointer(e.clientX, e.clientY);
+    });
+
+    dialContainer.addEventListener('pointermove', (e) => {
+      if (!state.isDragging) return;
+      handleDialPointer(e.clientX, e.clientY);
+    });
+
+    dialContainer.addEventListener('pointerup', (e) => {
+      if (!state.isDragging) return;
+      state.isDragging = false;
+      dialContainer.releasePointerCapture(e.pointerId);
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        sendToFirebase('angle', true);
+      } else if (state.autoStopOnRelease) {
+        state.targetSpeed = 0;
+        syncControlsUI();
+        sendToFirebase('stop', true);
+      } else {
+        sendToFirebase('speed', true);
+      }
+    });
+
+    btnEmergencyStop.addEventListener('click', triggerEmergencyStop);
+    modeTrafoBtn.addEventListener('click', () => setMode('transformer', true));
+    modeAngleBtn.addEventListener('click', () => setMode('angle', true));
+    modeContBtn.addEventListener('click', () => setMode('continuous', true));
+
+    chkAutoStop.addEventListener('change', (e) => {
+      state.autoStopOnRelease = e.target.checked;
+    });
+
+    trafoSlider.addEventListener('input', (e) => setTransformerVoltage(parseInt(e.target.value, 10), true, false));
+    trafoSlider.addEventListener('change', (e) => setTransformerVoltage(parseInt(e.target.value, 10), true, true));
+
+    btnTrafoMinus.addEventListener('click', () => setTransformerVoltage(state.trafoVoltage - 1, true, true));
+    btnTrafoPlus.addEventListener('click', () => setTransformerVoltage(state.trafoVoltage + 1, true, true));
+
+    btnToggleCalib.addEventListener('click', () => trafoCalibPanel.classList.toggle('hidden'));
+
+    function updateCalibrationBadgeOnly() {
+      calibSpanBadge.textContent = state.calibInvert
+        ? `${state.calibMaxAngle}° → ${state.calibMinAngle}°`
+        : `${state.calibMinAngle}° → ${state.calibMaxAngle}°`;
+    }
+
+    function updateCalibration() {
+      state.calibMinAngle = Math.max(0, Math.min(350, parseInt(calibMinAngle.value, 10) || 0));
+      state.calibMaxAngle = Math.max(10, Math.min(360, parseInt(calibMaxAngle.value, 10) || 360));
+      state.moveSpeedPct = Math.max(20, Math.min(100, parseInt(calibMoveSpeed.value, 10) || 50));
+      state.calibInvert = calibInvertDir.checked;
+      updateCalibrationBadgeOnly();
+      state.targetAngle = trafoVoltageToAngle(state.trafoVoltage);
+      syncControlsUI();
+    }
+
+    calibMinAngle.addEventListener('change', updateCalibration);
+    calibMaxAngle.addEventListener('change', updateCalibration);
+    calibMoveSpeed.addEventListener('change', updateCalibration);
+    calibInvertDir.addEventListener('change', updateCalibration);
+
+    btnResetCalib.addEventListener('click', () => {
+      calibMinAngle.value = 0;
+      calibMaxAngle.value = 360;
+      calibMoveSpeed.value = 50;
+      calibInvertDir.checked = false;
+      updateCalibration();
+      showToast('Kalibrasi knop direset ke default');
+    });
+
+    btnSetZeroPos.addEventListener('click', () => {
+      state.trafoVoltage = 0;
+      state.targetAngle = 0;
+      state.actualAngle = 0;
+      syncControlsUI();
+      sendToFirebase('zero', true);
+      showToast('Posisi saat ini ditetapkan sebagai 0° / 0V');
+    });
+
+    positionSlider.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        state.targetAngle = val;
+        state.trafoVoltage = angleToTrafoVoltage(val);
+        syncControlsUI();
+      } else {
+        state.targetSpeed = val;
+        syncControlsUI();
+        sendToFirebase('speed', false);
+      }
+    });
+
+    positionSlider.addEventListener('change', () => {
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        sendToFirebase('angle', true);
+      } else if (state.autoStopOnRelease) {
+        state.targetSpeed = 0;
+        syncControlsUI();
+        sendToFirebase('stop', true);
+      } else {
+        sendToFirebase('speed', true);
+      }
+    });
+
+    btnStepMinus.addEventListener('click', () => {
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        state.targetAngle = Math.max(0, Math.round(state.targetAngle) - 5);
+        state.trafoVoltage = angleToTrafoVoltage(state.targetAngle);
+        syncControlsUI();
+        sendToFirebase('angle', true);
+      } else {
+        state.targetSpeed = Math.max(-100, state.targetSpeed - 10);
+        syncControlsUI();
+        sendToFirebase('speed', true);
+      }
+    });
+
+    btnStepPlus.addEventListener('click', () => {
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        state.targetAngle = Math.min(360, Math.round(state.targetAngle) + 5);
+        state.trafoVoltage = angleToTrafoVoltage(state.targetAngle);
+        syncControlsUI();
+        sendToFirebase('angle', true);
+      } else {
+        state.targetSpeed = Math.min(100, state.targetSpeed + 10);
+        syncControlsUI();
+        sendToFirebase('speed', true);
+      }
+    });
+
+    btnCenterStop.addEventListener('click', triggerEmergencyStop);
+
+    function bindPresetButtons() {
+      document.querySelectorAll('.pos-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.dataset.val, 10);
+          if (state.mode === 'transformer' || state.mode === 'angle') {
+            state.targetAngle = val;
+            state.trafoVoltage = angleToTrafoVoltage(val);
+            syncControlsUI();
+            sendToFirebase('angle', true);
+          } else {
+            state.targetSpeed = val;
+            syncControlsUI();
+            sendToFirebase(val === 0 ? 'stop' : 'speed', true);
+          }
+        });
+      });
+    }
+
+    voltageSlider.addEventListener('input', (e) => {
+      state.voltage = parseFloat(e.target.value);
+      updateVoltageMetrics();
+    });
+    btnVoltDown.addEventListener('click', () => {
+      state.voltage = Math.max(4.8, +(state.voltage - 0.1).toFixed(1));
+      updateVoltageMetrics();
+    });
+    btnVoltUp.addEventListener('click', () => {
+      state.voltage = Math.min(8.4, +(state.voltage + 0.1).toFixed(1));
+      updateVoltageMetrics();
+    });
+
+    btnOpenDbModal.addEventListener('click', () => {
+      firebaseUrlInput.value = state.firebaseUrl;
+      dbModal.classList.remove('hidden');
+      dbModal.classList.add('flex');
+    });
+    btnCloseDbModal.addEventListener('click', () => {
+      dbModal.classList.add('hidden');
+      dbModal.classList.remove('flex');
+    });
+    btnSaveFirebaseUrl.addEventListener('click', () => {
+      const u = firebaseUrlInput.value.trim();
+      if (!u.startsWith('http') || !u.endsWith('.json')) {
+        showToast('URL harus diawali https:// dan diakhiri .json');
+        return;
+      }
+      state.firebaseUrl = u;
+      localStorage.setItem('spt_firebase_url', u);
+      dbModal.classList.add('hidden');
+      dbModal.classList.remove('flex');
+      pollFromFirebase();
+      showToast('Endpoint Firebase diperbarui!');
+    });
+    btnResetFirebaseUrl.addEventListener('click', () => {
+      state.firebaseUrl = DEFAULT_FIREBASE_URL;
+      firebaseUrlInput.value = DEFAULT_FIREBASE_URL;
+      localStorage.removeItem('spt_firebase_url');
+      showToast('Dikembalikan ke URL default');
+    });
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.remove('opacity-0');
+      setTimeout(() => toastMsg.classList.add('opacity-0'), 2400);
+    }
+
+    let lastFrameTime = performance.now();
+    function animateServoPhysics(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      if (state.mode === 'transformer' || state.mode === 'angle') {
+        const diff = state.targetAngle - state.actualAngle;
+        state.actualAngle = Math.abs(diff) > 0.15 ? state.actualAngle + diff * Math.min(1, dt * 8) : state.targetAngle;
+        displayActualMain.textContent = `${Math.round(state.actualAngle)}°`;
+        progressArc.setAttribute('stroke', state.mode === 'transformer' ? '#10b981' : '#00e5ff');
+        servoHornGroup.setAttribute('transform', `translate(160, 142) rotate(${state.actualAngle})`);
+        targetGuideLine.setAttribute('transform', `rotate(${state.targetAngle - state.actualAngle})`);
+        const handlePos = polarToCartesian(160, 160, 118, state.targetAngle);
+        dragHandle.setAttribute('transform', `translate(${handlePos.x.toFixed(1)}, ${handlePos.y.toFixed(1)})`);
+        progressArc.setAttribute('d', describeArc(160, 160, 118, 0, state.targetAngle));
+      } else {
+        const diffSpd = state.targetSpeed - state.actualSpeed;
+        state.actualSpeed = Math.abs(diffSpd) > 0.2 ? state.actualSpeed + diffSpd * Math.min(1, dt * 8) : state.targetSpeed;
+        state.continuousPos = (state.continuousPos + (state.actualSpeed / 100) * 320 * dt + 360) % 360;
+        const rSpd = Math.round(state.actualSpeed);
+        displayActualMain.textContent = `${rSpd > 0 ? '+' : ''}${rSpd}%`;
+        progressArc.setAttribute('stroke', '#00e5ff');
+        servoHornGroup.setAttribute('transform', `translate(160, 142) rotate(${state.continuousPos})`);
+        targetGuideLine.setAttribute('transform', 'rotate(0)');
+        const dialDeg = state.targetSpeed >= 0 ? (state.targetSpeed / 100) * 180 : 360 + (state.targetSpeed / 100) * 180;
+        const handlePos = polarToCartesian(160, 160, 118, dialDeg);
+        dragHandle.setAttribute('transform', `translate(${handlePos.x.toFixed(1)}, ${handlePos.y.toFixed(1)})`);
+        progressArc.setAttribute('d', state.targetSpeed >= 0 ? describeArc(160, 160, 118, 0, dialDeg) : describeArc(160, 160, 118, dialDeg, 360));
+      }
+      requestAnimationFrame(animateServoPhysics);
+    }
+
+    buildDialTicks();
+    buildTrafoVoltageButtons();
+    setMode('transformer', false);
+    updateVoltageMetrics();
+    pollFromFirebase();
+    setInterval(pollFromFirebase, 1200);
+    requestAnimationFrame(animateServoPhysics);
+  </script>
 </body>
 </html>

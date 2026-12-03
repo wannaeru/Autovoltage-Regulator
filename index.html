@@ -313,11 +313,28 @@
         </div>
 
         <!-- Collapsible Calibration Panel -->
-        <div id="trafoCalibPanel" class="hidden bg-slateBg/95 rounded-xl p-3 border border-slate-800 space-y-2.5">
+        <div id="trafoCalibPanel" class="hidden bg-slateBg/95 rounded-xl p-3 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-cyan-300">Kalibrasi Sudut & Kecepatan Gerak</span>
+            <span class="text-[11px] font-bold text-cyan-300">Kalibrasi Sudut, Durasi & Kecepatan</span>
             <span id="calibSpanBadge" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded">0° → 360°</span>
           </div>
+
+          <!-- Durasi 180 Derajat (msPer180Deg) -->
+          <div class="bg-cardBg/80 p-2.5 rounded-xl border border-cyan-500/25 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="calibMsPer180" class="text-[11px] font-semibold text-cyan-300">Durasi 180° (msPer180Deg):</label>
+              <span class="text-[10px] font-mono text-slate-400">ms / 180°</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnMsMinus" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] font-bold text-slate-200 transition">-200</button>
+              <input id="calibMsPer180" type="number" min="200" max="20000" step="50" value="4500" class="flex-1 bg-slateBg border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-sm font-bold text-emerald-400 text-center focus:outline-none focus:border-cyan-500" />
+              <button id="btnMsPlus" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono text-[11px] font-bold text-slate-200 transition">+200</button>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug">
+              Jika bukaan terlalu sedikit → <strong>naikkan</strong> angka ini. Jika terlalu jauh/mentok → <strong>turunkan</strong>.
+            </p>
+          </div>
+
           <div class="grid grid-cols-3 gap-2 text-[11px]">
             <div>
               <label class="text-slate-400 block mb-1">Sudut 0V:</label>
@@ -332,6 +349,7 @@
               <input id="calibMoveSpeed" type="number" min="20" max="100" value="50" class="w-full bg-cardBg border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white focus:outline-none focus:border-cyan-500" />
             </div>
           </div>
+
           <div class="flex items-center justify-between pt-0.5">
             <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
               <input id="calibInvertDir" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-0" />
@@ -339,9 +357,12 @@
             </label>
             <button id="btnResetCalib" class="text-[10px] font-semibold text-amber-400 hover:underline">Reset Default</button>
           </div>
-          <div class="pt-1 border-t border-slate-800 flex items-center justify-between gap-2">
-            <span class="text-[10px] text-slate-400 leading-tight">Sinkronkan posisi fisik knop saat ini ke 0° tanpa memutar motor:</span>
-            <button id="btnSetZeroPos" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-bold text-[10px] shrink-0 transition">
+
+          <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-800">
+            <button id="btnSaveCalibToEsp" class="py-2 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-[11px] transition">
+              Simpan Kalibrasi
+            </button>
+            <button id="btnSetZeroPos" class="py-2 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 active:scale-95 border border-cyan-500/40 text-cyan-300 font-bold text-[11px] transition">
               Set Posisi 0°
             </button>
           </div>
@@ -409,7 +430,7 @@
           </div>
 
           <div class="text-right">
-            <span id="voltageValueDisplay" class="text-xl font-extrabold font-mono text-amberGold">6.0 V</span>
+            <span id="voltageValueDisplay" class="text-xl font-extrabold font-mono text-amberGold">5.5 V</span>
             <div id="voltageStatusBadge" class="text-[10px] font-semibold text-emerald-400">Tegangan Nominal Aman</div>
           </div>
         </div>
@@ -419,7 +440,7 @@
             -0.1
           </button>
           <div class="flex-1 flex flex-col">
-            <input id="voltageSlider" type="range" min="4.8" max="8.4" step="0.1" value="6.0" class="cyber-slider voltage-slider w-full" />
+            <input id="voltageSlider" type="range" min="4.8" max="8.4" step="0.1" value="5.5" class="cyber-slider voltage-slider w-full" />
             <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5 px-0.5">
               <span>4.8V</span>
               <span>6.0V</span>
@@ -435,15 +456,15 @@
         <div class="grid grid-cols-3 gap-2 pt-1">
           <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
             <span class="block text-[10px] text-slate-400">Est. Torsi</span>
-            <span id="metricTorque" class="text-xs font-bold font-mono text-white mt-0.5 block">32.0 kg·cm</span>
+            <span id="metricTorque" class="text-xs font-bold font-mono text-white mt-0.5 block">29.9 kg·cm</span>
           </div>
           <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
             <span class="block text-[10px] text-slate-400">Kecepatan</span>
-            <span id="metricSpeed" class="text-xs font-bold font-mono text-cyan-300 mt-0.5 block">58 RPM</span>
+            <span id="metricSpeed" class="text-xs font-bold font-mono text-cyan-300 mt-0.5 block">56 RPM</span>
           </div>
           <div class="bg-slateBg/90 rounded-xl p-2.5 border border-slate-800/80 text-center">
             <span class="block text-[10px] text-slate-400">Arus Beban</span>
-            <span id="metricCurrent" class="text-xs font-bold font-mono text-amber-300 mt-0.5 block">2.4 A</span>
+            <span id="metricCurrent" class="text-xs font-bold font-mono text-amber-300 mt-0.5 block">2.2 A</span>
           </div>
         </div>
       </section>
@@ -517,17 +538,18 @@
       clientId: 'WEB-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
       mode: 'transformer',
       trafoVoltage: 0,
-      calibMinAngle: 0,
-      calibMaxAngle: 360,
-      calibInvert: false,
-      moveSpeedPct: 50,
+      calibMinAngle: parseInt(localStorage.getItem('spt_min_angle') || '0', 10),
+      calibMaxAngle: parseInt(localStorage.getItem('spt_max_angle') || '360', 10),
+      calibInvert: localStorage.getItem('spt_invert') === 'true',
+      msPer180Deg: parseInt(localStorage.getItem('spt_ms_per_180') || '4500', 10),
+      moveSpeedPct: parseInt(localStorage.getItem('spt_move_speed') || '50', 10),
       targetAngle: 0,
       actualAngle: 0,
       targetSpeed: 0,
       actualSpeed: 0,
       continuousPos: 0,
       autoStopOnRelease: true,
-      voltage: 6.0,
+      voltage: 5.5,
       pwm: 1500,
       isDragging: false,
       lastWriteTime: 0,
@@ -563,12 +585,16 @@
     const trafoVoltageGrid = document.getElementById('trafoVoltageGrid');
     const btnToggleCalib = document.getElementById('btnToggleCalib');
     const trafoCalibPanel = document.getElementById('trafoCalibPanel');
+    const calibMsPer180 = document.getElementById('calibMsPer180');
+    const btnMsMinus = document.getElementById('btnMsMinus');
+    const btnMsPlus = document.getElementById('btnMsPlus');
     const calibMinAngle = document.getElementById('calibMinAngle');
     const calibMaxAngle = document.getElementById('calibMaxAngle');
     const calibMoveSpeed = document.getElementById('calibMoveSpeed');
     const calibInvertDir = document.getElementById('calibInvertDir');
     const calibSpanBadge = document.getElementById('calibSpanBadge');
     const btnResetCalib = document.getElementById('btnResetCalib');
+    const btnSaveCalibToEsp = document.getElementById('btnSaveCalibToEsp');
     const btnSetZeroPos = document.getElementById('btnSetZeroPos');
 
     const voltageSlider = document.getElementById('voltageSlider');
@@ -605,8 +631,14 @@
     const mySessionIdBadge = document.getElementById('mySessionIdBadge');
     const toastMsg = document.getElementById('toastMsg');
 
+    // Terapkan nilai kalibrasi awal ke form
     mySessionIdBadge.textContent = `ID: ${state.clientId}`;
     firebaseUrlInput.value = state.firebaseUrl;
+    calibMsPer180.value = state.msPer180Deg;
+    calibMinAngle.value = state.calibMinAngle;
+    calibMaxAngle.value = state.calibMaxAngle;
+    calibMoveSpeed.value = state.moveSpeedPct;
+    calibInvertDir.checked = state.calibInvert;
 
     function speedToContinuousPwm(speedVal) {
       const s = Math.max(-100, Math.min(100, Math.round(speedVal)));
@@ -625,12 +657,13 @@
 
         const payload = {
           mode: state.mode,
-          cmdType: cmdType,
+          cmdType: cmdType, // 'angle' | 'speed' | 'stop' | 'zero' | 'calib'
           cmdId: now,
           trafoVoltage: state.trafoVoltage,
           targetAngle: Math.round(state.targetAngle),
           speed: cmdType === 'speed' ? Math.round(state.targetSpeed) : 0,
           moveSpeedPct: state.moveSpeedPct,
+          msPer180Deg: state.msPer180Deg,
           vccVoltage: Number(state.voltage.toFixed(1)),
           calibMinAngle: state.calibMinAngle,
           calibMaxAngle: state.calibMaxAngle,
@@ -643,7 +676,7 @@
           cmd: payload.cmdType,
           v: payload.trafoVoltage + 'V',
           deg: payload.targetAngle + '°',
-          spd: payload.speed + '%'
+          ms180: payload.msPer180Deg
         });
 
         txIndicator.textContent = 'SENDING';
@@ -690,6 +723,11 @@
         if (data.cmdId && data.cmdId === state.lastRemoteCmdId) return;
         state.lastRemoteCmdId = data.cmdId || 0;
 
+        if (typeof data.msPer180Deg === 'number' && data.msPer180Deg >= 200) {
+          state.msPer180Deg = data.msPer180Deg;
+          calibMsPer180.value = data.msPer180Deg;
+          localStorage.setItem('spt_ms_per_180', String(data.msPer180Deg));
+        }
         if (typeof data.calibMinAngle === 'number') {
           state.calibMinAngle = data.calibMinAngle;
           calibMinAngle.value = data.calibMinAngle;
@@ -841,7 +879,7 @@
     function syncControlsUI() {
       const roundedAngle = Math.round(state.targetAngle);
       trafoVoltBigDisplay.textContent = `${state.trafoVoltage} V`;
-      trafoAngleSubDisplay.textContent = `Sudut Knop: ${state.targetAngle.toFixed(1)}°`;
+      trafoAngleSubDisplay.textContent = `Sudut: ${state.targetAngle.toFixed(1)}° • ${state.msPer180Deg} ms/180°`;
       trafoSlider.value = state.trafoVoltage;
 
       document.querySelectorAll('.trafo-volt-btn').forEach(btn => {
@@ -1044,28 +1082,55 @@
         : `${state.calibMinAngle}° → ${state.calibMaxAngle}°`;
     }
 
-    function updateCalibration() {
+    function updateCalibration(sendToEsp = false) {
+      state.msPer180Deg = Math.max(200, Math.min(20000, parseInt(calibMsPer180.value, 10) || 4500));
       state.calibMinAngle = Math.max(0, Math.min(350, parseInt(calibMinAngle.value, 10) || 0));
       state.calibMaxAngle = Math.max(10, Math.min(360, parseInt(calibMaxAngle.value, 10) || 360));
       state.moveSpeedPct = Math.max(20, Math.min(100, parseInt(calibMoveSpeed.value, 10) || 50));
       state.calibInvert = calibInvertDir.checked;
+
+      calibMsPer180.value = state.msPer180Deg;
+      localStorage.setItem('spt_ms_per_180', String(state.msPer180Deg));
+      localStorage.setItem('spt_min_angle', String(state.calibMinAngle));
+      localStorage.setItem('spt_max_angle', String(state.calibMaxAngle));
+      localStorage.setItem('spt_move_speed', String(state.moveSpeedPct));
+      localStorage.setItem('spt_invert', String(state.calibInvert));
+
       updateCalibrationBadgeOnly();
       state.targetAngle = trafoVoltageToAngle(state.trafoVoltage);
       syncControlsUI();
+
+      if (sendToEsp) {
+        sendToFirebase('calib', true);
+        showToast(`Kalibrasi tersimpan (${state.msPer180Deg} ms/180°)`);
+      }
     }
 
-    calibMinAngle.addEventListener('change', updateCalibration);
-    calibMaxAngle.addEventListener('change', updateCalibration);
-    calibMoveSpeed.addEventListener('change', updateCalibration);
-    calibInvertDir.addEventListener('change', updateCalibration);
+    btnMsMinus.addEventListener('click', () => {
+      calibMsPer180.value = Math.max(200, (parseInt(calibMsPer180.value, 10) || 4500) - 200);
+      updateCalibration(true);
+    });
+    btnMsPlus.addEventListener('click', () => {
+      calibMsPer180.value = Math.min(20000, (parseInt(calibMsPer180.value, 10) || 4500) + 200);
+      updateCalibration(true);
+    });
+
+    calibMsPer180.addEventListener('change', () => updateCalibration(true));
+    calibMinAngle.addEventListener('change', () => updateCalibration(false));
+    calibMaxAngle.addEventListener('change', () => updateCalibration(false));
+    calibMoveSpeed.addEventListener('change', () => updateCalibration(false));
+    calibInvertDir.addEventListener('change', () => updateCalibration(false));
+
+    btnSaveCalibToEsp.addEventListener('click', () => updateCalibration(true));
 
     btnResetCalib.addEventListener('click', () => {
+      calibMsPer180.value = 4500;
       calibMinAngle.value = 0;
       calibMaxAngle.value = 360;
       calibMoveSpeed.value = 50;
       calibInvertDir.checked = false;
-      updateCalibration();
-      showToast('Kalibrasi knop direset ke default');
+      updateCalibration(true);
+      showToast('Kalibrasi direset ke default (4500 ms/180°)');
     });
 
     btnSetZeroPos.addEventListener('click', () => {
@@ -1230,6 +1295,7 @@
 
     buildDialTicks();
     buildTrafoVoltageButtons();
+    updateCalibrationBadgeOnly();
     setMode('transformer', false);
     updateVoltageMetrics();
     pollFromFirebase();
